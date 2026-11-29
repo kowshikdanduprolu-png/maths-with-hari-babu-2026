@@ -237,7 +237,7 @@ async function loadUser(){
  currentUser=user;
  const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
  if(error||!profile){message("authMessage","Your profile is not ready yet. Please contact the website administrator.");return}
- currentRole=(profile.role||"student").toLowerCase();||"student";
+ currentRole=(profile.role||"student").toLowerCase();
  closeLogin();
  $("authButton").textContent="My Dashboard";
  $("dashboard").classList.add("active");
