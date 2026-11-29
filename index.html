@@ -292,19 +292,67 @@ async function uploadLesson(){
 }
 async function loadLessons(){
  const box=$("lessonList");
- if(!currentUser){box.innerHTML='<div class="empty">Please log in to view lessons.</div>';return}
+
+ loadLessons.runId=(loadLessons.runId||0)+1;
+ const runId=loadLessons.runId;
+
+ if(!currentUser){
+  box.innerHTML='<div class="empty">Please log in to view lessons.</div>';
+  return;
+ }
+
  box.textContent="Loading lessons…";
+
  const {data,error}=await db.from("lessons").select("*").order("created_at",{ascending:false});
- if(error){box.textContent="Could not load lessons: "+error.message;return}
+
+ if(runId!==loadLessons.runId)return;
+
+ if(error){
+  box.textContent="Could not load lessons: "+error.message;
+  return;
+ }
+
  box.innerHTML="";
- if(!data||!data.length){box.innerHTML='<div class="empty">No lessons uploaded yet.</div>';return}
+
+ if(!data||!data.length){
+  box.innerHTML='<div class="empty">No lessons uploaded yet.</div>';
+  return;
+ }
+
  for(const lesson of data){
-  const item=document.createElement("div");item.className="lesson";
-  const info=document.createElement("div"),heading=document.createElement("b"),detail=document.createElement("p");
-  heading.textContent=lesson.title;detail.className="note";detail.textContent=(lesson.course||"")+" · "+(lesson.material_type||"")+(lesson.description?" · "+lesson.description:"");info.append(heading,detail);item.append(info);
+  const item=document.createElement("div");
+  item.className="lesson";
+
+  const info=document.createElement("div");
+  const heading=document.createElement("b");
+  const detail=document.createElement("p");
+
+  heading.textContent=lesson.title;
+  detail.className="note";
+  detail.textContent=(lesson.course||"")+" · "+(lesson.material_type||"")+(lesson.description?" · "+lesson.description:"");
+
+  info.append(heading,detail);
+  item.append(info);
+
   const {data:fileData,error:fileError}=await db.storage.from("lesson-files").createSignedUrl(lesson.file_path,3600);
-  if(!fileError&&fileData){const link=document.createElement("a");link.href=fileData.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="pill";link.textContent="Open lesson";item.append(link)}
-  else{const note=document.createElement("span");note.className="note";note.textContent="File not available";item.append(note)}
+
+  if(runId!==loadLessons.runId)return;
+
+  if(!fileError&&fileData){
+   const link=document.createElement("a");
+   link.href=fileData.signedUrl;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.className="pill";
+   link.textContent="Open lesson";
+   item.append(link);
+  }else{
+   const note=document.createElement("span");
+   note.className="note";
+   note.textContent="File not available";
+   item.append(note);
+  }
+
   box.append(item);
  }
 }
