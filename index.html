@@ -315,6 +315,41 @@ async function reviewRequest(id,decision){
 }
 db.auth.onAuthStateChange((event,session)=>{if(session&&!currentUser)setTimeout(()=>loadUser(),0);if(!session&&currentUser){currentUser=null}});
 loadUser();
+ // ===== ONLINE MATHS QUIZ =====
+
+let activeQuiz = null;
+let quizQuestions = [];
+
+async function loadQuizChapters() {
+  const className = $("quizClass").value;
+  const chapterSelect = $("quizChapter");
+
+  chapterSelect.innerHTML = '<option value="">Choose a chapter</option>';
+  $("quizArea").innerHTML = "";
+  $("quizResult").innerHTML = "";
+
+  const { data, error } = await db
+    .from("quizzes")
+    .select("chapter")
+    .eq("class_level", className)
+    .eq("is_published", true);
+
+  if (error) {
+    chapterSelect.innerHTML = '<option value="">Could not load chapters</option>';
+    return;
+  }
+
+  [...new Set((data || []).map(q => q.chapter))].forEach(chapter => {
+    const option = document.createElement("option");
+    option.value = chapter;
+    option.textContent = chapter;
+    chapterSelect.appendChild(option);
+  });
+}
+
+async function loadQuiz() {
+  const className = $("quizClass").value;
+  const
 </script>
 </body>
 </html>
