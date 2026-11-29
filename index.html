@@ -237,7 +237,7 @@ async function loadUser(){
  currentUser=user;
  const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
  if(error||!profile){message("authMessage","Your profile is not ready yet. Please contact the website administrator.");return}
- currentRole=profile.role||"student";
+ currentRole=(profile.role||"student").toLowerCase();||"student";
  closeLogin();
  $("authButton").textContent="My Dashboard";
  $("dashboard").classList.add("active");
@@ -346,10 +346,138 @@ async function loadQuizChapters() {
     chapterSelect.appendChild(option);
   });
 }
-
 async function loadQuiz() {
   const className = $("quizClass").value;
-  const
+  const chapter = $("quizChapter").value;
+
+  if (!chapter) {
+    $("quizResult").textContent = "Please choose a chapter.";
+    return;
+  }
+
+  $("quizArea").textContent = "Loading quiz...";
+  $("quizResult").innerHTML = "";
+
+  const { data: quizzes, error } = await db
+    .from("quizzes")
+    .select("id,title")
+    .eq("class_level", className)
+    .eq("chapter", chapter)
+    .eq("is_published", true)
+    .limit(1);
+
+  if (error || !quizzes || !quizzes.length) {
+    $("quizArea").textContent = "No published quiz found.";
+    return;
+  }
+
+  activeQuiz = quizzes[0];
+
+  const { data: questions, error: questionError } = await db
+    .from("quiz_questions")
+    .select("id,question,options,question_order")
+    .eq("quiz_id", activeQuiz.id)
+    .order("question_order", { ascending: true });
+
+  if (questionError || !questions || !questions.length) {
+    $("quizArea").textContent = "Could not load questions.";
+    return;
+  }
+
+  quizQuestions = questions;
+  const area = $("quizArea");
+  area.innerHTML = "";
+
+  const title = document.createElement("h3");
+  title.textContent = activeQuiz.title;
+  area.appendChild(title);
+
+  questions.forEach((q, index) => {
+    const box = document.createElement("div");
+    box.className = "card";
+    box.style.marginTop = "12px";
+
+    const heading = document.createElement("b");
+    heading.textContent = (index + 1) + ". " + q.question;
+    box.appendChild(heading);
+
+    const options = Array.isArray(q.options)
+      ? q.options
+      : Object.values(q.options || {});
+
+    options.forEach((option, i) => {
+      const label = document.createElement("label");
+      label.style.display = "block";
+      label.style.padding = "8px";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "question_" + q.id;
+      radio.value = i + 1;
+      radio.style.width = "auto";
+
+      label.append(radio, document.createTextNode(" " + option));
+      box.appendChild(label);
+    });
+
+    area.appendChild(box);
+  });
+
+  const submit = document.createElement("button");
+  submit.textContent = "Submit Quiz";
+  submit.style.marginTop = "15px";
+  submit.onclick = submitQuiz;
+  area.appendChild(submit);
+}
+
+async function submitQuiz() {
+  if (!activeQuiz || !quizQuestions.length) return;
+
+  const answers = [];
+
+  for (const q of quizQuestions) {
+    const selected = document.querySelector(
+      'input[name="question_' + q.id + '"]:checked'
+    );
+
+    if (!selected) {
+      $("quizResult").textContent = "Please answer all questions.";
+      return;
+    }
+
+    answers.push({
+      question_id: q.id,
+      selected_option: Number(selected.value)
+    });
+  }
+
+  const button = $("quizArea").querySelector("button");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  const { data, error } = await db.rpc("submit_quiz", {
+    p_quiz_id: activeQuiz.id,
+    p_answers: answers
+  });
+
+  button.disabled = false;
+  button.textContent = "Submit Quiz";
+
+  if (error) {
+    $("quizResult").textContent = "Error: " + error.message;
+    return;
+  }
+
+  const result = typeof data === "string" ? JSON.parse(data) : data;
+
+  $("quizResult").textContent =
+    "Quiz submitted! Your score: " +
+    result.score + " / " +
+    (result.total_questions || quizQuestions.length);
+}
+
+$("quizClass").addEventListener("change", loadQuizChapters);
+loadQuizChapters();
 </script>
 </body>
 </html>
