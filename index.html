@@ -275,19 +275,80 @@ async function loadUser(){
 }
 async function logout(){await db.auth.signOut();currentUser=null;currentRole="student";$("dashboard").classList.remove("active");$("teacherTools").classList.add("hidden");$("studentTools").classList.add("hidden");$("authButton").textContent="Login / Register";$("lessonList").innerHTML='<div class="empty">Please log in to view lessons.</div>';openLogin()}
 async function uploadLesson(){
- if(!currentUser||!["teacher","admin"].includes(currentRole)){message("status","Only approved teachers can upload.");return}
- const title=$("lessonTitle").value.trim(),course=$("lessonCourse").value,type=$("lessonType").value,description=$("lessonDesc").value.trim(),file=$("lessonFile").files[0];
- if(!title||!file){message("status","Enter a lesson title and choose a file.");return}
- if(file.size>50*1024*1024){message("status","This file is larger than the bucket's 50 MB limit.");return}
+ if(!currentUser||!["teacher","admin"].includes(currentRole)){
+  message("status","Only approved teachers can upload.");
+  return;
+ }
+
+ const title=$("lessonTitle").value.trim();
+ const course=$("lessonCourse").value;
+ const type=$("lessonType").value;
+ const description=$("lessonDesc").value.trim();
+ const file=$("lessonFile").files[0];
+
+ if(!title||!file){
+  message("status","Enter a lesson title and choose a file.");
+  return;
+ }
+
+ if(file.size>50*1024*1024){
+  message("status","This file is larger than the bucket's 50 MB limit.");
+  return;
+ }
+
+ message("status","Checking for duplicate lessons…");
+
+ const {data:existing,error:checkError}=await db
+  .from("lessons")
+  .select("id")
+  .eq("title",title)
+  .eq("course",course)
+  .eq("material_type",type)
+  .limit(1);
+
+ if(checkError){
+  message("status","Could not check duplicates: "+checkError.message);
+  return;
+ }
+
+ if(existing&&existing.length>0){
+  message("status","This lesson is already uploaded!");
+  return;
+ }
+
  message("status","Uploading file…");
+
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const filePath=currentUser.id+"/"+Date.now()+"_"+safeName;
- const {error:storageError}=await db.storage.from("lesson-files").upload(filePath,file);
- if(storageError){message("status","Upload failed: "+storageError.message);return}
- const {error}=await db.from("lessons").insert({title,course,material_type:type,description,file_path:filePath,teacher_id:currentUser.id});
- if(error){message("status","File uploaded, but lesson record failed: "+error.message+" Please contact the administrator before uploading it again.");return}
+
+ const {error:storageError}=await db.storage
+  .from("lesson-files").upload(filePath,file);
+
+ if(storageError){
+  message("status","Upload failed: "+storageError.message);
+  return;
+ }
+
+ const {error}=await db.from("lessons").insert({
+  title,
+  course,
+  material_type:type,
+  description,
+  file_path:filePath,
+  teacher_id:currentUser.id
+ });
+
+ if(error){
+  message("status","File uploaded, but lesson record failed: "+error.message);
+  return;
+ }
+
  message("status","Lesson uploaded successfully!");
- $("lessonTitle").value="";$("lessonDesc").value="";$("lessonFile").value="";
+
+ $("lessonTitle").value="";
+ $("lessonDesc").value="";
+ $("lessonFile").value="";
+
  await loadLessons();
 }
 async function loadLessons(){
