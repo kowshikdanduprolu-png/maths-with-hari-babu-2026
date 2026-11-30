@@ -351,6 +351,45 @@ async function uploadLesson(){
 
  await loadLessons();
 }
+async function deleteLesson(lesson){
+ if(!currentUser||!["teacher","admin"].includes(currentRole)){
+  alert("Only approved teachers can delete lessons.");
+  return;
+ }
+
+ if(currentRole==="teacher"&&lesson.teacher_id!==currentUser.id){
+  alert("You can only delete your own lessons.");
+  return;
+ }
+
+ if(!confirm("Are you sure you want to delete this lesson?"))return;
+
+ let query=db.from("lessons").delete().eq("id",lesson.id);
+
+ if(currentRole==="teacher"){
+  query=query.eq("teacher_id",currentUser.id);
+ }
+
+ const {error}=await query;
+
+ if(error){
+  alert("Delete failed: "+error.message);
+  return;
+ }
+
+ const {error:storageError}=await db.storage
+  .from("lesson-files")
+  .remove([lesson.file_path]);
+
+ if(storageError){
+  alert("Lesson record deleted, but its file could not be removed: "+storageError.message);
+ }else{
+  alert("Lesson deleted successfully!");
+ }
+
+ await loadLessons();
+}
+
 async function loadLessons(){
  const box=$("lessonList");
 
@@ -389,34 +428,7 @@ async function loadLessons(){
   const detail=document.createElement("p");
 
   heading.textContent=lesson.title;
-  detail.className="note";
-  detail.textContent=(lesson.course||"")+" · "+(lesson.material_type||"")+(lesson.description?" · "+lesson.description:"");
-
-  info.append(heading,detail);
-  item.append(info);
-
-  const {data:fileData,error:fileError}=await db.storage.from("lesson-files").createSignedUrl(lesson.file_path,3600);
-
-  if(runId!==loadLessons.runId)return;
-
-  if(!fileError&&fileData){
-   const link=document.createElement("a");
-   link.href=fileData.signedUrl;
-   link.target="_blank";
-   link.rel="noopener noreferrer";
-   link.className="pill";
-   link.textContent="Open lesson";
-   item.append(link);
-  }else{
-   const note=document.createElement("span");
-   note.className="note";
-   note.textContent="File not available";
-   item.append(note);
-  }
-
-  box.append(item);
- }
-}
+  detail
 async function requestTeacher(){
  if(!currentUser)return;
  $("requestTeacherBtn").disabled=true;message("requestStatus","Submitting request…");
