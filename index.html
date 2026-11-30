@@ -428,7 +428,44 @@ async function loadLessons(){
   const detail=document.createElement("p");
 
   heading.textContent=lesson.title;
-  detail
+  detail.className="note";
+  detail.textContent=(lesson.course||"")+" · "+(lesson.material_type||"")+(lesson.description?" · "+lesson.description:"");
+
+  info.append(heading,detail);
+  item.append(info);
+
+  const {data:fileData,error:fileError}=await db.storage.from("lesson-files").createSignedUrl(lesson.file_path,3600);
+
+  if(runId!==loadLessons.runId)return;
+
+  if(!fileError&&fileData){
+   const link=document.createElement("a");
+   link.href=fileData.signedUrl;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.className="pill";
+   link.textContent="Open lesson";
+   item.append(link);
+  }else{
+   const note=document.createElement("span");
+   note.className="note";
+   note.textContent="File not available";
+   item.append(note);
+  }
+
+  if(["teacher","admin"].includes(currentRole)&&
+     (currentRole==="admin"||lesson.teacher_id===currentUser.id)){
+   const button=document.createElement("button");
+   button.textContent="🗑️ Delete";
+   button.className="pill";
+   button.type="button";
+   button.addEventListener("click",()=>deleteLesson(lesson));
+   item.append(button);
+  }
+
+  box.append(item);
+ }
+}
 async function requestTeacher(){
  if(!currentUser)return;
  $("requestTeacherBtn").disabled=true;message("requestStatus","Submitting request…");
