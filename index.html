@@ -239,8 +239,27 @@ function message(id,text){$(id).textContent=text}
 function openLogin(){$("loginModal").classList.add("show")}
 function closeLogin(){$("loginModal").classList.remove("show")}
 function renderCourses(){
- const grid=$("courseGrid");grid.innerHTML="";
- courses.forEach(([name,desc,icon])=>{const c=document.createElement("article");c.className="card course";const i=document.createElement("div");i.className="icon";i.textContent=icon;const h=document.createElement("h3");h.textContent=name;const p=document.createElement("p");p.textContent=desc;c.append(i,h,p);grid.append(c)});
+ const grid=$("courseGrid");
+ grid.innerHTML="";
+ courses.forEach(([name,desc,icon])=>{
+  const c=document.createElement("article");
+  c.className="card course";
+  c.style.cursor="pointer";
+  c.addEventListener("click",()=>openClass(name));
+
+  const i=document.createElement("div");
+  i.className="icon";
+  i.textContent=icon;
+
+  const h=document.createElement("h3");
+  h.textContent=name;
+
+  const p=document.createElement("p");
+  p.textContent=desc;
+
+  c.append(i,h,p);
+  grid.append(c);
+ });
 }
 renderCourses();
 async function register(){
