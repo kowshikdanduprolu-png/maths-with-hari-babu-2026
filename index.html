@@ -521,6 +521,82 @@ async function loadLessons(){
   box.append(item);
  }
 }
+async function openClass(course){
+ $("courses").style.display="none";
+ $("classLearning").style.display="block";
+ $("selectedClassTitle").textContent=course;
+ $("classLearning").scrollIntoView({behavior:"smooth"});
+ await loadClassLessons(course);
+}
+
+function closeClass(){
+ $("classLearning").style.display="none";
+ $("courses").style.display="block";
+ $("courses").scrollIntoView({behavior:"smooth"});
+}
+
+async function loadClassLessons(course){
+ const box=$("classLessonList");
+ box.textContent="Loading lessons...";
+
+ if(!currentUser){
+  box.innerHTML='<div class="empty">Please log in to view lessons.</div>';
+  return;
+ }
+
+ const {data,error}=await db.from("lessons")
+  .select("*")
+  .eq("course",course)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="Could not load lessons: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!data||!data.length){
+  box.innerHTML='<div class="empty">No lessons uploaded for this class yet.</div>';
+  return;
+ }
+
+ for(const lesson of data){
+  const item=document.createElement("div");
+  item.className="lesson";
+
+  const heading=document.createElement("b");
+  heading.textContent=lesson.title;
+
+  const detail=document.createElement("p");
+  detail.className="note";
+  detail.textContent=(lesson.material_type||"")+
+   (lesson.description?" · "+lesson.description:"");
+
+  item.append(heading,detail);
+
+  const {data:fileData,error:fileError}=await db.storage
+   .from("lesson-files")
+   .createSignedUrl(lesson.file_path,3600);
+
+  if(!fileError&&fileData){
+   const link=document.createElement("a");
+   link.href=fileData.signedUrl;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.className="pill";
+   link.textContent="Open lesson";
+   item.append(link);
+  }else{
+   const note=document.createElement("span");
+   note.className="note";
+   note.textContent="File not available";
+   item.append(note);
+  }
+
+  box.append(item);
+ }
+}
 async function requestTeacher(){
  if(!currentUser)return;
  $("requestTeacherBtn").disabled=true;message("requestStatus","Submitting request…");
