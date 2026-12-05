@@ -317,6 +317,53 @@ async function loginWithGoogle(){
   message("authMessage","Google login error: "+error.message);
  }
 }
+async function loadAnnouncements(){
+ const box=$("announcementsList");
+ if(!box)return;
+ box.textContent="Loading announcements...";
+ const {data,error}=await db.from("announcements")
+  .select("id,title,message,created_at")
+  .order("created_at",{ascending:false});
+ if(error){box.textContent="Could not load announcements.";return;}
+ box.innerHTML="";
+ if(!data||!data.length){
+  box.innerHTML='<div class="empty">No announcements yet.</div>';
+  return;
+ }
+ data.forEach(a=>{
+  const item=document.createElement("div");
+  item.className="lesson";
+  const title=document.createElement("b");
+  title.textContent=a.title;
+  const body=document.createElement("p");
+  body.textContent=a.message;
+  body.style.whiteSpace="pre-wrap";
+  const date=document.createElement("small");
+  date.textContent=new Date(a.created_at).toLocaleString();
+  item.append(title,body,date);
+  box.append(item);
+ });
+}
+
+async function postAnnouncement(){
+ if(!currentUser||!["teacher","admin"].includes(currentRole))return;
+ const title=$("announcementTitle").value.trim();
+ const body=$("announcementMessage").value.trim();
+ if(!title||!body){
+  message("status","Enter both title and message.");
+  return;
+ }
+ message("status","Posting announcement...");
+ const {error}=await db.from("announcements").insert({title,message:body});
+ if(error){
+  message("status","Error: "+error.message);
+  return;
+ }
+ $("announcementTitle").value="";
+ $("announcementMessage").value="";
+ message("status","Announcement posted successfully!");
+ await loadAnnouncements();
+}
 async function loadUser(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user)return;
@@ -412,6 +459,7 @@ async function uploadLesson(){
  $("lessonFile").value="";
 
  await loadLessons();
+ await loadAnnouncements();
 }
 async function deleteLesson(lesson){
  if(!currentUser||!["teacher","admin"].includes(currentRole)){
