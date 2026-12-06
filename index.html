@@ -956,6 +956,29 @@ async function submitQuiz() {
 
 $("quizClass").addEventListener("change", loadQuizChapters);
 loadQuizChapters();
+function showAppScreen(screen) {
+  const screens = {
+    courses: ["home", "courses", "classLearning", "features", "about", "dashboardSection"],
+    ai: ["aiTutor"],
+    quiz: ["onlineQuiz"]
+  };
+
+  Object.values(screens).flat().forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "none";
+  });
+
+  (screens[screen] || screens.courses).forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "block";
+  });
+
+  document.querySelectorAll(".bottom-nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const buttons = document.querySelectorAll(".bottom-nav button");
+  const index = ["courses", "ai", "quiz"].indexOf(screen);
 </script>
  <footer style="text-align:center; padding:25px 10px; background:#111827; color:white; margin-top:30px;">
   <h3>Maths With Hari Babu</h3>
