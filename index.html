@@ -19,6 +19,37 @@ button,.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:bold;curso
 .modal{display:none;position:fixed;inset:0;background:#081329dd;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.box{background:white;border-radius:18px;padding:25px;width:min(440px,100%);max-height:92vh;overflow:auto}.box h2{font-size:25px}.hidden{display:none!important}footer{background:var(--navy);color:#dce5f5;text-align:center;padding:28px;font-size:13px}.status{padding:11px 13px;border-radius:10px;background:#eef5ff;color:#17477f;margin-top:12px;white-space:pre-wrap}.status:empty{display:none}
 @media(max-width:800px){.hero-in{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.nav{align-items:flex-start;flex-direction:column}nav{gap:12px}.grid,.feature-grid,.about,.form{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:40px 16px}.hero{padding:50px 16px}.lesson{align-items:flex-start;flex-direction:column}}
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ background:#101d3a;
+ padding:10px 5px;
+ z-index:9999;
+ box-shadow:0 -3px 15px #0002;
+}
+.bottom-nav button{
+ flex:1;
+ border:0;
+ background:transparent;
+ color:white;
+ font-size:13px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ padding:8px 2px;
+}
+.bottom-nav button.active{
+ color:#f2c45d;
+}
+body{
+ padding-bottom:75px;
+}
 </style>
 </head>
 <body>
