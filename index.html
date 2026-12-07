@@ -982,6 +982,44 @@ function showAppScreen(screen) {
  if (index >= 0) buttons[index].classList.add("active");
 }
 </script>
+ <!-- LIVE CLASSES -->
+<section id="liveClasses" style="max-width:1100px;margin:30px auto;padding:20px;">
+  <div class="card">
+    <h2>🔴 Live Classes</h2>
+    <p>Join live mathematics classes with Hari Babu Sir.</p>
+
+    <div id="teacherLiveControls" style="display:none;">
+      <h3>Start a Live Class</h3>
+
+      <input id="liveTitle" placeholder="Enter class title">
+
+      <select id="liveClassLevel">
+        <option value="Class 6">Class 6</option>
+        <option value="Class 7">Class 7</option>
+        <option value="Class 8">Class 8</option>
+        <option value="Class 9">Class 9</option>
+        <option value="Class 10">Class 10</option>
+        <option value="Intermediate 1st Year">Intermediate 1st Year</option>
+        <option value="Intermediate 2nd Year">Intermediate 2nd Year</option>
+      </select>
+
+      <input id="liveRoomUrl" type="url" placeholder="Video meeting link">
+
+      <button onclick="startLiveClass()">Start Live Class</button>
+    </div>
+
+    <h3>Available Live Classes</h3>
+    <div id="liveClassList">Loading live classes...</div>
+
+    <div id="liveClassRoom" style="display:none;margin-top:20px;">
+      <h3 id="liveRoomTitle">Live Class</h3>
+      <div id="liveVideoLink"></div>
+
+      <h3>💬 Live Comments</h3>
+      <div id="liveMessages" style="max-height:250px;overflow-y:auto;"></div>
+
+      <input id="liveMessageInput" placeholder="Write a comment...">
+      <button onclick="sendLiveMessage()">
  <footer style="text-align:center; padding:25px 10px; background:#111827; color:white; margin-top:30px;">
   <h3>Maths With Hari Babu</h3>
   <p>For more information about teacher access, please contact:</p>
