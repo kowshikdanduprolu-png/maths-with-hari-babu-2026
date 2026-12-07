@@ -981,6 +981,265 @@ function showAppScreen(screen) {
   const index = ["courses", "ai", "quiz"].indexOf(screen);
  if (index >= 0) buttons[index].classList.add("active");
 }
+// ===== LIVE CLASSES =====
+
+let activeLiveClass = null;
+let liveMessageChannel = null;
+
+async function loadLiveClasses() {
+  const list = document.getElementById("liveClassList");
+  const teacherControls = document.getElementById("teacherLiveControls");
+
+  if (!currentUser) {
+    list.textContent = "Please log in to view live classes.";
+    teacherControls.style.display = "none";
+    return;
+  }
+
+  teacherControls.style.display =
+    ["teacher", "admin"].includes(currentRole) ? "block" : "none";
+
+  const { data, error } = await db
+    .from("live_classes")
+    .select("*")
+    .eq("status", "live")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load classes: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data || !data.length) {
+    list.textContent = "No live classes right now.";
+    return;
+  }
+
+  data.forEach(live => {
+    const box = document.createElement("div");
+    box.className = "lesson";
+
+    const title = document.createElement("b");
+    title.textContent = "🔴 " + live.title + " — " + live.class_level;
+
+    const join = document.createElement("button");
+    join.textContent = "Join Live Class";
+    join.onclick = () => joinLiveClass(live.id);
+
+    box.append(title, join);
+    list.appendChild(box);
+  });
+}
+
+async function startLiveClass() {
+  if (!currentUser || !["teacher", "admin"].includes(currentRole)) {
+    alert("Only approved teachers can start live classes.");
+    return;
+  }
+
+  const title = document.getElementById("liveTitle").value.trim();
+  const level = document.getElementById("liveClassLevel").value;
+  const roomUrl = document.getElementById("liveRoomUrl").value.trim();
+
+  if (!title || !roomUrl) {
+    alert("Please enter the class title and video meeting link.");
+    return;
+  }
+
+  try {
+    const url = new URL(roomUrl);
+    if (url.protocol !== "https:") throw new Error();
+  } catch {
+    alert("Please enter a valid HTTPS video meeting link.");
+    return;
+  }
+
+  const { error } = await db.from("live_classes").insert({
+    title: title,
+    class_level: level,
+    teacher_id: currentUser.id,
+    room_url: roomUrl,
+    status: "live"
+  });
+
+  if (error) {
+    alert("Could not start class: " + error.message);
+    return;
+  }
+
+  alert("Live class started!");
+  document.getElementById("liveTitle").value = "";
+  document.getElementById("liveRoomUrl").value = "";
+  await loadLiveClasses();
+}
+
+async function joinLiveClass(id) {
+  if (!currentUser) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const { data: live, error } = await db
+    .from("live_classes")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "live")
+    .single();
+
+  if (error || !live) {
+    alert("This live class is no longer available.");
+    await loadLiveClasses();
+    return;
+  }
+
+  activeLiveClass = live;
+
+  const { error: attendanceError } = await db
+    .from("live_class_attendance")
+    .upsert({
+      live_class_id: id,
+      student_id: currentUser.id,
+      last_seen: new Date().toISOString()
+    }, {
+      onConflict: "live_class_id,student_id"
+    });
+
+  if (attendanceError) {
+    alert("Could not record attendance: " + attendanceError.message);
+    return;
+  }
+
+  document.getElementById("liveClassRoom").style.display = "block";
+  document.getElementById("liveRoomTitle").textContent = live.title;
+  document.getElementById("liveVideoLink").innerHTML = "";
+
+  const videoLink = document.createElement("a");
+  videoLink.href = live.room_url;
+  videoLink.target = "_blank";
+  videoLink.rel = "noopener noreferrer";
+  videoLink.textContent = "Open Live Video Meeting";
+  videoLink.className = "pill";
+
+  document.getElementById("liveVideoLink").appendChild(videoLink);
+
+  document.getElementById("teacherLiveActions").style.display =
+    live.teacher_id === currentUser.id ? "block" : "none";
+
+  await loadLiveMessages();
+  listenForLiveMessages();
+  await showLiveAttendance();
+}
+
+async function loadLiveMessages() {
+  const box = document.getElementById("liveMessages");
+  box.innerHTML = "Loading comments...";
+
+  const { data, error } = await db
+    .from("live_class_messages")
+    .select("*")
+    .eq("live_class_id", activeLiveClass.id)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    box.textContent = "Could not load comments: " + error.message;
+    return;
+  }
+
+  box.innerHTML = "";
+  (data || []).forEach(showLiveMessage);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showLiveMessage(msg) {
+  const box = document.getElementById("liveMessages");
+  const item = document.createElement("p");
+  item.className = "note";
+  item.textContent = msg.user_id + ": " + msg.message;
+  box.appendChild(item);
+  box.scrollTop = box.scrollHeight;
+}
+
+function listenForLiveMessages() {
+  if (liveMessageChannel) {
+    db.removeChannel(liveMessageChannel);
+  }
+
+  liveMessageChannel = db
+    .channel("live-messages-" + activeLiveClass.id)
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "live_class_messages",
+      filter: "live_class_id=eq." + activeLiveClass.id
+    }, payload => showLiveMessage(payload.new))
+    .subscribe();
+}
+
+async function sendLiveMessage() {
+  if (!currentUser || !activeLiveClass) return;
+
+  const input = document.getElementById("liveMessageInput");
+  const messageText = input.value.trim();
+
+  if (!messageText) return;
+
+  const { error } = await db.from("live_class_messages").insert({
+    live_class_id: activeLiveClass.id,
+    user_id: currentUser.id,
+    message: messageText
+  });
+
+  if (error) {
+    alert("Could not send comment: " + error.message);
+    return;
+  }
+
+  input.value = "";
+}
+
+async function showLiveAttendance() {
+  if (!activeLiveClass || activeLiveClass.teacher_id !== currentUser.id) return;
+
+  const { count, error } = await db
+    .from("live_class_attendance")
+    .select("*", { count: "exact", head: true })
+    .eq("live_class_id", activeLiveClass.id);
+
+  if (error) return;
+
+  document.getElementById("liveRoomTitle").textContent =
+    activeLiveClass.title + " · Joined students: " + count;
+}
+
+async function endLiveClass() {
+  if (!activeLiveClass || activeLiveClass.teacher_id !== currentUser.id) return;
+
+  if (!confirm("Are you sure you want to end this live class?")) return;
+
+  const { error } = await db
+    .from("live_classes")
+    .update({ status: "ended" })
+    .eq("id", activeLiveClass.id);
+
+  if (error) {
+    alert("Could not end class: " + error.message);
+    return;
+  }
+
+  if (liveMessageChannel) db.removeChannel(liveMessageChannel);
+
+  activeLiveClass = null;
+  document.getElementById("liveClassRoom").style.display = "none";
+  alert("Live class ended.");
+  await loadLiveClasses();
+}
+
+loadLiveClasses();
+setInterval(() => {
+  if (currentUser) loadLiveClasses();
+}, 15000);
 </script>
  <!-- LIVE CLASSES -->
 <section id="liveClasses" style="max-width:1100px;margin:30px auto;padding:20px;">
