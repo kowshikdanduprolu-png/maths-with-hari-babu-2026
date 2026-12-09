@@ -125,6 +125,18 @@ Learn Maths. Build Confidence. Achieve Success!
 const SUPABASE_URL = "https://ilkjzgnymzdhwaprhugp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Z2z9cjb8wglHTZ9qciP7_Q_So8PVatI";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function checkLogin() {
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    alert("Please login to Maths With Hari Babu first.");
+    return;
+  }
+
+  alert("Welcome! Login successful.");
+}
+
+checkLogin();
 const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
 
