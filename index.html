@@ -103,6 +103,85 @@ body{
   box-shadow: 0 0 20px #f2c45d99;
   transform: scale(1.03);
 }
+/* 🌟 MATHS WITH HARI BABU - CREATIVE DESIGN */
+
+/* 1. Floating mathematical symbols */
+body {
+  background-image:
+    radial-gradient(circle at 10% 20%, #f2c45d18 2px, transparent 3px),
+    radial-gradient(circle at 80% 70%, #45689b18 2px, transparent 3px);
+  background-size: 90px 90px;
+}
+
+/* 2. Beautiful glowing headings */
+h1, h2 {
+  background: linear-gradient(90deg, #14264b, #c49328, #14264b);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: headingShine 5s linear infinite;
+}
+
+@keyframes headingShine {
+  to { background-position: 200% center; }
+}
+
+/* 3. Premium glass-effect cards */
+.card, .course, .feature {
+  border: 1px solid #f2c45d55;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px #14264b12;
+  transition: all .35s ease;
+}
+
+/* 4. Creative hover effects */
+.card:hover, .course:hover, .feature:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 35px #f2c45d55;
+}
+
+/* 5. Animated buttons */
+button, .btn {
+  border-radius: 12px;
+  transition: all .3s ease;
+}
+
+button:active, .btn:active {
+  transform: scale(.94);
+}
+
+/* 6. Smooth section appearance */
+section {
+  animation: sectionAppear .8s ease both;
+}
+
+@keyframes sectionAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 7. Creative AI glow */
+#aiTutor > .card {
+  box-shadow: 0 0 25px #f2c45d35;
+  transition: box-shadow .4s ease;
+}
+
+#aiTutor > .card:hover {
+  box-shadow: 0 0 35px #f2c45d88;
+}
+
+/* Mobile-friendly effects */
+@media (max-width: 600px) {
+  .card, .course, .feature {
+    border-radius: 16px;
+  }
+}
 </style>
 </head>
 <body>
