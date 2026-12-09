@@ -141,11 +141,14 @@ const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
 
 function resizeBoard() {
-  canvas.width = canvas.clientWidth;
-  canvas.height = canvas.clientHeight;
-  ctx.fillStyle = "white";
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
+
+window.addEventListener("load", resizeBoard);
+window.addEventListener("resize", resizeBoard);
 
 resizeBoard();
 
