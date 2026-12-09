@@ -582,6 +582,9 @@ function renderCourses(){
   const front=document.createElement("div");
   front.className="course-front";
 
+  const back=document.createElement("div");
+  back.className="course-back";
+
   const i=document.createElement("div");
   i.className="icon";
   i.textContent=icon;
@@ -593,9 +596,6 @@ function renderCourses(){
   p.textContent=desc;
 
   front.append(i,h,p);
-
-  const backH=document.createElement("h3");
-  backH.textContent=name;
 
   const backP=document.createElement("p");
   backP.textContent="Tap to open lessons";
