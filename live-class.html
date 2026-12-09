@@ -125,6 +125,7 @@ Learn Maths. Build Confidence. Achieve Success!
 const SUPABASE_URL = "https://ilkjzgnymzdhwaprhugp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Z2z9cjb8wglHTZ9qciP7_Q_So8PVatI";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+alert("Supabase loaded successfully!");
 async function checkLogin() {
   const { data, error } = await supabase.auth.getUser();
 
