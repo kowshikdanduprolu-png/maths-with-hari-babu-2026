@@ -213,6 +213,55 @@ text-shadow: none;
     opacity: 0;
   }
 }
+/* 3D FLIPPING COURSE CARDS */
+.course {
+  perspective: 1000px;
+  min-height: 180px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.course:hover {
+  transform: none !important;
+}
+
+.course-inner {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s ease;
+}
+
+.course.is-flipping .course-inner {
+  transform: rotateY(180deg);
+}
+
+.course-front,
+.course-back {
+  position: absolute;
+  inset: 0;
+  padding: 22px;
+  border: 1px solid #f2c45d55;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 8px 30px #14264b12;
+}
+
+.course-front {
+  background: white;
+}
+
+.course-back {
+  background: linear-gradient(135deg, #101d3a,
 </style>
 </head>
 <body>
@@ -521,11 +570,20 @@ function closeLogin(){$("loginModal").classList.remove("show")}
 function renderCourses(){
  const grid=$("courseGrid");
  grid.innerHTML="";
+
  courses.forEach(([name,desc,icon])=>{
   const c=document.createElement("article");
   c.className="card course";
   c.style.cursor="pointer";
-  c.addEventListener("click",()=>openClass(name));
+
+  const inner=document.createElement("div");
+  inner.className="course-inner";
+
+  const front=document.createElement("div");
+  front.className="course-front";
+
+  const back=document.createElement("div");
+  back.className="course-back";
 
   const i=document.createElement("div");
   i.className="icon";
@@ -537,7 +595,23 @@ function renderCourses(){
   const p=document.createElement("p");
   p.textContent=desc;
 
-  c.append(i,h,p);
+  front.append(i,h,p);
+
+  const backH=document.createElement("h3");
+  backH.textContent=name;
+
+  const backP=document.createElement("p");
+  backP.textContent="Tap to open lessons";
+
+  back.append(backH,backP);
+  inner.append(front,back);
+  c.append(inner);
+
+  c.addEventListener("click",()=>{
+   c.classList.add("is-flipping");
+   setTimeout(()=>openClass(name),650);
+  });
+
   grid.append(c);
  });
 }
