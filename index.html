@@ -210,27 +210,6 @@ section {
     opacity: 0;
   }
 }
-// ===== TAP-TRIGGERED MATH SYMBOLS =====
-document.addEventListener("click", function(event) {
-  const target = event.target.closest("button, .btn");
-  if (!target || target.disabled) return;
-
-  const symbols = ["π", "√", "∑", "÷", "×", "∞", "θ", "%"];
-
-  for (let i = 0; i < 5; i++) {
-    const symbol = document.createElement("span");
-
-    symbol.className = "math-burst";
-    symbol.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    symbol.style.top = (10 + Math.random() * 75) + "vh";
-    symbol.style.animationDelay = (i * 0.12) + "s";
-    symbol.style.fontSize = (24 + Math.random() * 20) + "px";
-
-    document.body.appendChild(symbol);
-
-    setTimeout(() => symbol.remove(), 3000);
-  }
-});
 </style>
 </head>
 <body>
