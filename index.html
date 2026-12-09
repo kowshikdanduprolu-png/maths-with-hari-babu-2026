@@ -191,8 +191,11 @@ section {
   pointer-events: none;
   font-size: 32px;
   font-weight: bold;
-  color: #c49328;
-  text-shadow: 0 0 12px #f2c45d;
+  background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet);
+-webkit-background-clip: text;
+background-clip: text;
+color: transparent;
+text-shadow: none;
   animation: mathFlyLeft 2.5s ease-out forwards;
 }
 
