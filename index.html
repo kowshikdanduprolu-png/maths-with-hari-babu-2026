@@ -1402,7 +1402,11 @@ setInterval(() => {
 }, 15000);
 // TAP MATH SYMBOL ANIMATION
 document.addEventListener("click", function(event) {
-  const target = event.target.closest("button, .btn");
+const clickedElement = event.target instanceof Element
+  ? event.target
+  : event.target.parentElement;
+
+const target = clickedElement && clickedElement.closest("button, .btn");
   if (!target || target.disabled) return;
 
   const symbols = ["π", "√", "∑", "÷", "×", "∞", "θ", "%"];
