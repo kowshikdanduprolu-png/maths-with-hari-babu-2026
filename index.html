@@ -50,64 +50,6 @@ button,.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:bold;curso
 body{
  padding-bottom:75px;
 }
-/* ✨ Maths With Hari Babu Animations */
-
-/* Smooth welcome animation */
-.hero-in > div:first-child {
-  animation: welcome 1s ease both;
-}
-
-@keyframes welcome {
-  from {
-    opacity: 0;
-    transform: translateY(25px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Animated maths symbol */
-.hero-card .symbol {
-  display: inline-block;
-  animation: mathFloat 3s ease-in-out infinite;
-}
-
-@keyframes mathFloat {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-12px) rotate(8deg); }
-}
-
-/* Glowing buttons */
-button, .btn {
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-
-button:hover, .btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 18px #f2c45d66;
-}
-
-/* Animated course cards */
-.course {
-  transition: transform .3s ease, box-shadow .3s ease;
-}
-
-.course:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 12px 28px #14264b20;
-}
-
-/* Animated feature cards */
-.feature {
-  transition: transform .3s ease;
-}
-
-.feature:hover {
-  transform: translateY(-5px);
-}
-
 /* Gentle hero background animation */
 .hero {
   background-size: 200% 200%;
@@ -115,7 +57,52 @@ button:hover, .btn:hover {
 }
 
 @keyframes heroBackground {
-  0%, 
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* HARI SIR AI animations */
+#aiTutor > .card {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(120deg, #f2c45d, #45689b, #f2c45d) border-box;
+  animation: aiGlow 4s ease-in-out infinite;
+}
+
+@keyframes aiGlow {
+  0%, 100% { box-shadow: 0 8px 24px #14264b15; }
+  50% { box-shadow: 0 8px 30px #f2c45d66; }
+}
+
+.hari-sticker-area {
+  min-height: 190px;
+  overflow: hidden;
+}
+
+.hari-sticker {
+  width: 175px;
+  animation: hariFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px #f2c45d88);
+}
+
+@keyframes hariFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-13px) scale(1.04);
+  }
+}
+
+#aiSend {
+  transition: .3s ease;
+}
+
+#aiSend:hover {
+  box-shadow: 0 0 20px #f2c45d99;
+  transform: scale(1.03);
+}
 </style>
 </head>
 <body>
