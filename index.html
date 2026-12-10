@@ -1487,7 +1487,6 @@ async function endLiveClass() {
   await loadLiveClasses();
 }
 
-loadLiveClasses();
 setInterval(() => {
   if (currentUser) loadLiveClasses();
 }, 15000);
