@@ -841,20 +841,9 @@ async function deleteLesson(lesson){
   return;
  }
 
- if(currentRole==="teacher"&&lesson.teacher_id!==currentUser.id){
-  alert("You can only delete your own lessons.");
-  return;
- }
-
  if(!confirm("Are you sure you want to delete this lesson?"))return;
 
- let query=db.from("lessons").delete().eq("id",lesson.id);
-
- if(currentRole==="teacher"){
-  query=query.eq("teacher_id",currentUser.id);
- }
-
- const {error}=await query;
+ const {error}=await db.from("lessons").delete().eq("id",lesson.id);
 
  if(error){
   alert("Delete failed: "+error.message);
