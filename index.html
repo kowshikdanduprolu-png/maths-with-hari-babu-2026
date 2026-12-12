@@ -346,6 +346,43 @@ body > *:not(#maths3d-scene) {
   position: relative;
   z-index: 1;
 }
+/* CINEMATIC 3D SCROLL EXPERIENCE */
+
+#maths3d-scene {
+  transition: background 1s ease;
+}
+
+.cinematic-formula {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  font-size: clamp(55px, 12vw, 150px);
+  font-weight: 900;
+  color: #f2c45d;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  text-shadow: 0 0 35px rgba(242,196,93,.5);
+  transform-style: preserve-3d;
+}
+
+.course-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cinematic-section {
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-formula {
+    display: none;
+  }
+}
 </style>
 </head>
 <body>
