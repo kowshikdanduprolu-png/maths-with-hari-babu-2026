@@ -1778,6 +1778,63 @@ document.addEventListener("DOMContentLoaded", function () {
   animate();
 })();
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (!window.gsap || !window.ScrollTrigger) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // GIANT 3D MATHS FORMULA
+  const formula = document.createElement("div");
+  formula.className = "cinematic-formula";
+  formula.textContent = "π  ∑  √  ∞";
+  document.body.appendChild(formula);
+
+  gsap.to(formula, {
+    opacity: 0.65,
+    rotationY: 360,
+    rotationX: 360,
+    scale: 1.5,
+    scrollTrigger: {
+      trigger: document.body,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 2
+    }
+  });
+
+  // COURSE CARDS ZOOM FORWARD
+  gsap.utils.toArray(".course-card").forEach(card => {
+    gsap.fromTo(card,
+      { scale: 0.75, rotationY: -12 },
+      {
+        scale: 1,
+        rotationY: 0,
+        scrollTrigger: {
+          trigger: card,
+          start: "top 90%",
+          end: "center 50%",
+          scrub: 1
+        }
+      }
+    );
+  });
+
+  // CINEMATIC BACKGROUND JOURNEY
+  gsap.to("#maths3d-scene", {
+    background:
+      "radial-gradient(circle at center, #203b6d, #080f25)",
+    scrollTrigger: {
+      trigger: document.body,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 2
+    }
+  });
+
+  ScrollTrigger.refresh();
+});
+        </script>
 </body>
 <div id="maths3d-scene">
   <canvas id="maths3d-canvas"></canvas>
