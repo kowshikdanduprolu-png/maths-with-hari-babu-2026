@@ -292,6 +292,39 @@ text-shadow: none;
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(20, 38, 75, 0.10);
 }
+/* CINEMATIC SCROLL ANIMATIONS */
+
+.scroll-reveal {
+  opacity: 0;
+  transform: perspective(1000px) translateY(80px) rotateX(12deg);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.scroll-reveal.show {
+  opacity: 1;
+  transform: perspective(1000px) translateY(0) rotateX(0);
+}
+
+.scroll-float {
+  animation: mathsFloat 5s ease-in-out infinite;
+}
+
+@keyframes mathsFloat {
+  0%, 100% {
+    transform: translateY(0) rotateY(0);
+  }
+  50% {
+    transform: translateY(-22px) rotateY(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-float {
+    animation: none;
+    transition: none;
+  }
+}
 </style>
 </head>
 <body>
@@ -1557,5 +1590,26 @@ const target = clickedElement && clickedElement.closest("button, .btn");
   <p>📞 9494088100</p>
   <p>© 2026 Maths With Hari Babu. All Rights Reserved.</p>
  </footer>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const elements = document.querySelectorAll(
+    ".hero, .course-card, .feature-card, .section"
+  );
+
+  elements.forEach(el => el.classList.add("scroll-reveal"));
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll(".scroll-reveal").forEach(el => {
+    observer.observe(el);
+  });
+});
+</script>
 </body>
 </html>
