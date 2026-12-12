@@ -325,6 +325,27 @@ text-shadow: none;
     transition: none;
   }
 }
+/* FULL-SCREEN 3D BACKGROUND */
+#maths3d-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#maths3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+body > *:not(#maths3d-scene) {
+  position: relative;
+  z-index: 1;
+}
 </style>
 </head>
 <body>
@@ -1611,5 +1632,117 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  if (!window.THREE) return;
+
+  const canvas = document.getElementById("maths3d-canvas");
+  if (!canvas) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(
+    60, window.innerWidth / window.innerHeight, 0.1, 100
+  );
+
+  camera.position.z = 9;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    alpha: true,
+    antialias: true
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const gold = new THREE.MeshStandardMaterial({
+    color: 0xf2c45d,
+    metalness: 0.7,
+    roughness: 0.25,
+    wireframe: true
+  });
+
+  const blue = new THREE.MeshStandardMaterial({
+    color: 0x5599ff,
+    metalness: 0.6,
+    roughness: 0.3,
+    wireframe: true
+  });
+
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.5, 0.35, 160, 16),
+    gold
+  );
+
+  const sphere = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.1, 2),
+    blue
+  );
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(2.2, 0.035, 12, 120),
+    gold
+  );
+
+  sphere.position.set(2.8, -1.3, -1);
+  ring.position.set(-2.5, 1.5, -2);
+
+  group.add(knot, sphere, ring);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+  const light = new THREE.PointLight(0xffffff, 3);
+  light.position.set(4, 5, 6);
+  scene.add(light);
+
+  let scrollProgress = 0;
+
+  window.addEventListener("scroll", function () {
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+
+    scrollProgress = maxScroll > 0
+      ? window.scrollY / maxScroll
+      : 0;
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    knot.rotation.x += 0.003;
+    knot.rotation.y += 0.006;
+
+    sphere.rotation.x += 0.004;
+    sphere.rotation.y += 0.005;
+
+    ring.rotation.z += 0.004;
+
+    group.rotation.y = scrollProgress * Math.PI * 2;
+    group.rotation.x = scrollProgress * 0.8;
+    group.position.y = -scrollProgress * 1.5;
+
+    renderer.render(scene, camera);
+  }
+
+  function resize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  window.addEventListener("resize", resize);
+
+  animate();
+})();
+</script>
 </body>
+<div id="maths3d-scene">
+  <canvas id="maths3d-canvas"></canvas>
+</div>
 </html>
