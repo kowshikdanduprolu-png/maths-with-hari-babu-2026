@@ -1809,7 +1809,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // COURSE CARDS ZOOM FORWARD
-  gsap.utils.toArray(".course-card").forEach(card => {
+gsap.utils.toArray(".course").forEach(card => {
     gsap.fromTo(card,
       { scale: 0.75, rotationY: -12 },
       {
