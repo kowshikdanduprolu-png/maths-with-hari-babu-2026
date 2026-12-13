@@ -210,14 +210,14 @@ section {
 
 @keyframes mathBurstFloat {
   0% {
-    transform: translate(0,0) rotate(0deg) scale(.5);
+    transform: translateX(0) scale(.7);
     opacity: 0;
   }
-  20% {
+  15% {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(.8);
+    transform: translateX(-110vw) scale(1.1);
     opacity: 0;
   }
 }
@@ -1825,10 +1825,8 @@ document.addEventListener("pointerdown", function(event) {
     item.className = "math-burst";
     item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
 
-    item.style.left = (event.clientX + Math.random() * 60 - 30) + "px";
-    item.style.top = (event.clientY + Math.random() * 60 - 30) + "px";
-    item.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-    item.style.setProperty("--dy", (Math.random() * 160 - 80) + "px");
+    item.style.left = "100vw";
+item.style.top = event.clientY + "px";
 
     document.body.appendChild(item);
 
