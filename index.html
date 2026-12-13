@@ -1860,5 +1860,27 @@ document.addEventListener("click", function(event) {
   }
 });
 </script>
+<script>
+document.addEventListener("pointerdown", function(event) {
+  const button = event.target.closest("button, .btn");
+  if (!button || button.disabled) return;
+
+  const symbols = ["π", "√", "∑", "÷", "×", "∞", "θ", "%"];
+
+  for (let i = 0; i < 8; i++) {
+    const item = document.createElement("span");
+
+    item.className = "math-burst";
+    item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    item.style.top = (10 + Math.random() * 75) + "vh";
+    item.style.right = "-60px";
+    item.style.animationDelay = (i * 0.1) + "s";
+
+    document.body.appendChild(item);
+
+    setTimeout(() => item.remove(), 3500);
+  }
+}, true);
+</script>
 </body>
 </html>
