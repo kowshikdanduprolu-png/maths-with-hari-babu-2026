@@ -195,29 +195,28 @@ section {
 /* ✨ TAP-TRIGGERED MATH SYMBOL ANIMATION */
 
 .math-burst {
- position:fixed;
- z-index:999999;
- pointer-events:none;
- font-size:32px;
- font-weight:bold;
- background:linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet);
- -webkit-background-clip:text;
- background-clip:text;
- color:transparent;
- text-shadow:none;
- animation:mathBurstFloat 2.5s ease-out forwards;
+  position: fixed;
+  left: 100vw;
+  z-index: 999999;
+  pointer-events: none;
+  font-size: 34px;
+  font-weight: bold;
+  color: #f2c45d;
+  text-shadow: 0 0 12px #00ccff;
+  animation: mathBurstFloat 3s linear forwards;
+  white-space: nowrap;
 }
 
 @keyframes mathBurstFloat {
   0% {
-    transform: translateX(0) scale(.7);
+    transform: translateX(0);
     opacity: 0;
   }
-  15% {
+  10% {
     opacity: 1;
   }
   100% {
-    transform: translateX(-110vw) scale(1.1);
+    transform: translateX(-120vw);
     opacity: 0;
   }
 }
@@ -1819,18 +1818,19 @@ document.addEventListener("pointerdown", function(event) {
 
   const symbols = ["π", "√", "∑", "÷", "×", "∞", "θ", "%"];
 
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 12; i++) {
     const item = document.createElement("span");
 
     item.className = "math-burst";
     item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
 
     item.style.left = "100vw";
-item.style.top = event.clientY + "px";
+    item.style.top = (event.clientY + Math.random() * 60 - 30) + "px";
+    item.style.animationDelay = (i * 0.15) + "s";
 
     document.body.appendChild(item);
 
-    setTimeout(() => item.remove(), 2700);
+    setTimeout(() => item.remove(), 5000);
   }
 }, true);
 </script>
