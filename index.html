@@ -1825,7 +1825,7 @@ document.addEventListener("pointerdown", function(event) {
     item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
 
     item.style.left = (window.innerWidth + 40) + "px";
-    item.style.top = (event.clientY + Math.random() * 60 - 30) + "px";
+    item.style.top = event.clientY + "px";
     item.style.animationDelay = (i * 0.15) + "s";
 
     document.body.appendChild(item);
