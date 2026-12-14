@@ -209,14 +209,15 @@ section {
 
 @keyframes mathBurstFloat {
   0% {
-    transform: translateX(0);
+    transform: translate(0, 0) scale(0.5);
     opacity: 0;
   }
-  10% {
+  15% {
     opacity: 1;
+    transform: translate(0, 0) scale(1.2);
   }
   100% {
-    transform: translateX(-120vw);
+    transform: translate(var(--move-x), var(--move-y)) scale(1);
     opacity: 0;
   }
 }
