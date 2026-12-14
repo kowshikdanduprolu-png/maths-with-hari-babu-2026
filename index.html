@@ -1825,7 +1825,7 @@ document.addEventListener("pointerdown", function(event) {
     item.className = "math-burst";
     item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
 
-    item.style.left = event.clientX + "px";
+    item.style.left = (window.innerWidth + 40) + "px";
     item.style.setProperty("--move-x", (-150 - Math.random() * 200) + "px")
     item.style.setProperty("--move-y", (Math.random() * 300 - 150) + "px");
     item.style.top = event.clientY + "px";
