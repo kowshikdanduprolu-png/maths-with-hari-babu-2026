@@ -1,0 +1,23 @@
+{
+  "name": "Maths With Hari Babu",
+  "short_name": "Maths With Hari Babu",
+  "description": "Learn Maths. Build Confidence. Achieve Success!",
+  "start_url": "/maths-with-hari-babu-2026/",
+  "scope": "/maths-with-hari-babu-2026/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101d3a",
+  "theme_color": "#101d3a",
+  "icons": [
+    {
+      "src": "maths-with-hari-babu-full-photo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "maths-with-hari-babu-full-photo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
