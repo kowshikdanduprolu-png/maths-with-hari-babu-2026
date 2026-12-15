@@ -662,9 +662,10 @@ body > *:not(#maths3d-scene):not(#loginModal) {
   </details>
 </div>
 
-  <div class="card">
-    <h3>📲 Add to Home Screen</h3>
-  </div>
+ <div class="card" onclick="installApp()" style="cursor:pointer">
+  <h3>📲 Add to Home Screen</h3>
+  <p>Install Maths With Hari Babu on your phone.</p>
+</div>
 
   <div class="card">
     <h3>⭐ Rate Us</h3>
@@ -1941,6 +1942,24 @@ document.addEventListener("pointerdown", function(event) {
     setTimeout(() => item.remove(), 5000);
   }
 }, true);
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+
+    const result = await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+  } else {
+    alert("To add this website to your home screen, open your browser menu and select 'Add to Home screen' or 'Install app'.");
+  }
+  }
 async function shareApp() {
   const shareData = {
     title: "Maths With Hari Babu",
