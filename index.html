@@ -629,9 +629,10 @@ body > *:not(#maths3d-scene):not(#loginModal) {
   </details>
 </div>
 
-  <div class="card">
-    <h3>📤 Share App</h3>
-  </div>
+  <div class="card" onclick="shareApp()" style="cursor:pointer">
+  <h3>📤 Share App</h3>
+  <p>Share Maths With Hari Babu with your friends.</p>
+</div>
 
   <div class="card">
     <h3>ℹ️ About Us</h3>
@@ -1916,6 +1917,24 @@ document.addEventListener("pointerdown", function(event) {
     setTimeout(() => item.remove(), 5000);
   }
 }, true);
+async function shareApp() {
+  const shareData = {
+    title: "Maths With Hari Babu",
+    text: "Learn Maths with Hari Babu!",
+    url: "https://kowshikdanduprolu-png.github.io/maths-with-hari-babu-2026/"
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(shareData.url);
+      alert("App link copied! Share it with your friends.");
+    }
+  } catch (error) {
+    console.log("Sharing cancelled or unavailable:", error);
+  }
+}
 </script>
 <div id="maths3d-scene">
   <canvas id="maths3d-canvas"></canvas>
