@@ -1920,7 +1920,7 @@ document.addEventListener("pointerdown", function(event) {
 async function shareApp() {
   const shareData = {
     title: "Maths With Hari Babu",
-    text: "Learn Maths with Hari Babu!",
+    text: "📚 Learn Mathematics with Hari Babu! Visit our website:",
     url: "https://kowshikdanduprolu-png.github.io/maths-with-hari-babu-2026/"
   };
 
@@ -1929,10 +1929,12 @@ async function shareApp() {
       await navigator.share(shareData);
     } else {
       await navigator.clipboard.writeText(shareData.url);
-      alert("App link copied! Share it with your friends.");
+      alert("Website link copied! You can now share it on WhatsApp, Telegram and other apps.");
     }
   } catch (error) {
-    console.log("Sharing cancelled or unavailable:", error);
+    if (error.name !== "AbortError") {
+      alert("Unable to share. Please try again.");
+    }
   }
 }
 </script>
