@@ -1982,6 +1982,13 @@ async function shareApp() {
     }
   }
 }
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("App ready for installation"))
+      .catch(error => console.error("Service Worker error:", error));
+  });
+  }
 </script>
 <div id="maths3d-scene">
   <canvas id="maths3d-canvas"></canvas>
