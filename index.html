@@ -1988,6 +1988,24 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("Service Worker error:", error));
   });
   }
+const profilePhotoInput = document.getElementById("profilePhoto");
+
+if (profilePhotoInput) {
+  profilePhotoInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please choose an image file.");
+      this.value = "";
+      return;
+    }
+
+    document.getElementById("profilePreview").src =
+      URL.createObjectURL(file);
+  });
+}
 </script>
 <div id="maths3d-scene">
   <canvas id="maths3d-canvas"></canvas>
