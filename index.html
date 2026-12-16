@@ -937,8 +937,7 @@ async function postAnnouncement(){
 async function loadUser(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user)return;
- currentUser=user;
- const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
+ currentUser=user;const {data:profile,error}=await db.from("profiles").select("full_name,role,avatar_path").eq("id",user.id).single();
  if(error||!profile){message("authMessage","Your profile is not ready yet. Please contact the website administrator.");return}
  currentRole=(profile.role||"student").toLowerCase();
  closeLogin();
