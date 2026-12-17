@@ -989,6 +989,7 @@ const {data,error:urlError}=await db.storage
 
 if(!urlError&&data){
 $("savedProfilePhoto").src=data.signedUrl;
+$("bottomNavProfilePhoto").src=data.signedUrl;
 $("profilePreview").src=data.signedUrl;
 }
 }
