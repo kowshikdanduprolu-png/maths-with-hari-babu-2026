@@ -976,53 +976,79 @@ async function loadUser(){
 }
 
 async function saveStudentProfile(){
- if(!currentUser){
-  alert("Please log in first.");
-  return;
- }
+if(!currentUser){
+alert("Please log in first.");
+return;
+}
 
- const name=$("profileName").value.trim();
- const file=$("profilePhoto").files[0];
+const name=$("profileName").value.trim();
+const file=$("profilePhoto").files[0];
 
- if(!name){
-  alert("Please enter your name.");
-  return;
- }
+if(!name){
+alert("Please enter your name.");
+return;
+}
 
- let avatarPath=null;
+let avatarPath=null;
 
- if(file){
-  if(!file.type.startsWith("image/")){
-   alert("Please choose an image.");
-   return;
-  }
+if(file){
+if(!file.type.startsWith("image/")){
+alert("Please choose an image.");
+return;
+}
 
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  avatarPath=currentUser.id+"/"+Date.now()+"_"+safeName;
+const safeName=file.name.replace(/[^a-zA-Z0-9.-]/g,"");
+avatarPath=currentUser.id+"/"+Date.now()+"_"+safeName;
 
-  const {error:uploadError}=await db.storage
-   .from("profile-photos")
-   .upload(avatarPath,file);
+const {error:uploadError}=await db.storage
+.from("profile-photos")
+.upload(avatarPath,file);
 
-  if(uploadError){
-   alert("Photo upload failed: "+uploadError.message);
-   return;
-  }
- }
+if(uploadError){
+alert("Photo upload failed: "+uploadError.message);
+return;
+}
+}
 
- const updates={full_name:name};
- if(avatarPath) updates.avatar_path=avatarPath;
+const updates={full_name:name};
 
- const {error}=await db.from("profiles")
-  .update(updates)
-  .eq("id",currentUser.id);
+if(avatarPath) updates.avatar_path=avatarPath;
 
- if(error){
-  alert("Profile save failed: "+error.message);
-  return;
- }
+const {error}=await db.from("profiles")
+.update(updates)
+.eq("id",currentUser.id);
 
- alert("Profile saved successfully!");
+if(error){
+alert("Profile save failed: "+error.message);
+return;
+}
+
+$("savedProfileName").textContent=name;
+
+if(avatarPath){
+const {data,error:urlError}=await db.storage
+.from("profile-photos")
+.createSignedUrl(avatarPath,3600);
+
+if(urlError){
+alert("Profile saved, but photo display failed: "+urlError.message);
+return;
+}
+
+$("savedProfilePhoto").src=data.signedUrl;
+}
+
+$("profileEdit").style.display="none";
+$("profileDisplay").style.display="block";
+
+$("profilePhoto").value="";
+
+alert("Profile saved successfully!");
+}
+
+function editStudentProfile(){
+$("profileEdit").style.display="block";
+$("profileDisplay").style.display="none";
 }
 async function logout(){await db.auth.signOut();currentUser=null;currentRole="student";$("dashboard").classList.remove("active");$("teacherTools").classList.add("hidden");$("studentTools").classList.add("hidden");$("authButton").textContent="Login / Register";$("lessonList").innerHTML='<div class="empty">Please log in to view lessons.</div>';openLogin()}
 async function uploadLesson(){
