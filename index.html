@@ -958,92 +958,59 @@ async function postAnnouncement(){
  await loadAnnouncements();
 }
 async function loadUser(){
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user)return;
- currentUser=user;const {data:profile,error}=await db.from("profiles").select("full_name,role,avatar_path").eq("id",user.id).single();
- if(error||!profile){message("authMessage","Your profile is not ready yet. Please contact the website administrator.");return}
- currentRole=(profile.role||"student").toLowerCase();
- closeLogin();
- $("authButton").textContent="My Dashboard";
- $("dashboard").classList.add("active");
- $("dashTitle").textContent=(currentRole==="teacher"||currentRole==="admin"?"Teacher":"Student")+" Dashboard";
- $("dashIntro").textContent="Welcome, "+(profile.full_name||user.email)+"!";
- $("teacherTools").classList.toggle("hidden",!["teacher","admin"].includes(currentRole));
- $("studentTools").classList.toggle("hidden",["teacher","admin"].includes(currentRole));
- await loadLessons();
- if(["teacher","admin"].includes(currentRole))await loadRequests();
- $("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
-}
+const {data:{user},error:userError}=await db.auth.getUser();
+if(userError||!user)return;
 
-async function saveStudentProfile(){
-if(!currentUser){
-alert("Please log in first.");
+currentUser=user;
+
+const {data:profile,error}=await db.from("profiles")
+.select("full_name,role,avatar_path")
+.eq("id",user.id)
+.single();
+
+if(error||!profile){
+message("authMessage","Your profile is not ready yet. Please contact the website administrator.");
 return;
 }
 
-const name=$("profileName").value.trim();
-const file=$("profilePhoto").files[0];
+currentRole=(profile.role||"student").toLowerCase();
 
-if(!name){
-alert("Please enter your name.");
-return;
-}
+// Restore saved profile name
+$("profileName").value=profile.full_name||"";
+$("savedProfileName").textContent=profile.full_name||"Student";
 
-let avatarPath=null;
-
-if(file){
-if(!file.type.startsWith("image/")){
-alert("Please choose an image.");
-return;
-}
-
-const safeName=file.name.replace(/[^a-zA-Z0-9.-]/g,"");
-avatarPath=currentUser.id+"/"+Date.now()+"_"+safeName;
-
-const {error:uploadError}=await db.storage
-.from("profile-photos")
-.upload(avatarPath,file);
-
-if(uploadError){
-alert("Photo upload failed: "+uploadError.message);
-return;
-}
-}
-
-const updates={full_name:name};
-
-if(avatarPath) updates.avatar_path=avatarPath;
-
-const {error}=await db.from("profiles")
-.update(updates)
-.eq("id",currentUser.id);
-
-if(error){
-alert("Profile save failed: "+error.message);
-return;
-}
-
-$("savedProfileName").textContent=name;
-
-if(avatarPath){
+// Restore saved profile photo
+if(profile.avatar_path){
 const {data,error:urlError}=await db.storage
 .from("profile-photos")
-.createSignedUrl(avatarPath,3600);
+.createSignedUrl(profile.avatar_path,3600);
 
-if(urlError){
-alert("Profile saved, but photo display failed: "+urlError.message);
-return;
-}
-
+if(!urlError&&data){
 $("savedProfilePhoto").src=data.signedUrl;
+$("profilePreview").src=data.signedUrl;
+}
 }
 
+// Show saved profile
 $("profileEdit").style.display="none";
 $("profileDisplay").style.display="block";
 
-$("profilePhoto").value="";
+closeLogin();
 
-alert("Profile saved successfully!");
+$("authButton").textContent="My Dashboard";
+$("dashboard").classList.add("active");
+
+$("dashTitle").textContent=(currentRole==="teacher"||currentRole==="admin"?"Teacher":"Student")+" Dashboard";
+$("dashIntro").textContent="Welcome, "+(profile.full_name||user.email)+"!";
+
+$("teacherTools").classList.toggle("hidden",!["teacher","admin"].includes(currentRole));
+$("studentTools").classList.toggle("hidden",["teacher","admin"].includes(currentRole));
+
+await loadLessons();
+
+if(["teacher","admin"].includes(currentRole))await loadRequests();
+
+$("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function editStudentProfile(){
