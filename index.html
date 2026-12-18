@@ -1112,6 +1112,17 @@ async function saveStudentProfile(){
 
  alert("Profile saved successfully!");
 }
+function showPandaWelcome(){
+  const panda = $("pandaWelcome");
+
+  if(!panda) return;
+
+  panda.style.display = "flex";
+
+  setTimeout(()=>{
+    panda.style.display = "none";
+  },6000);
+}
 function editStudentProfile(){
 $("profileEdit").style.display="block";
 $("profileDisplay").style.display="none";
