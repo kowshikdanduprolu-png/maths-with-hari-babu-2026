@@ -1042,7 +1042,9 @@ if(["teacher","admin"].includes(currentRole))await loadRequests();
 
 $("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
-setTimeout(showPandaWelcome, 2000);
+window.addEventListener("load", () => {
+  setTimeout(showPandaWelcome, 2000);
+});
 async function saveStudentProfile(){
  if(!currentUser){
   alert("Please log in first.");
