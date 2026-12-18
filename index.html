@@ -383,6 +383,32 @@ body > *:not(#maths3d-scene):not(#loginModal) {
     display: none;
   }
 }
+#pandaWelcome {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 20, 45, 0.92);
+}
+
+#pandaWelcome img {
+  width: min(90%, 500px);
+  border-radius: 20px;
+  animation: pandaAppear 0.7s ease;
+}
+
+@keyframes pandaAppear {
+  from {
+    opacity: 0;
+    transform: translateX(100px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
 </style>
 </head>
 <body>
@@ -2148,6 +2174,10 @@ if (profilePhotoInput) {
 </script>
 <div id="maths3d-scene">
   <canvas id="maths3d-canvas"></canvas>
+</div>
+<div id="pandaWelcome" style="display:none">
+  <img src="./hari-babu-panda-welcome.gif"
+       alt="Welcome to Maths With Hari Babu">
 </div>
 </body>
 </html>
