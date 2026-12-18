@@ -1015,7 +1015,77 @@ if(["teacher","admin"].includes(currentRole))await loadRequests();
 
 $("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
+async function saveStudentProfile(){
+ if(!currentUser){
+  alert("Please log in first.");
+  return;
+ }
 
+ const name=$("profileName").value.trim();
+ const file=$("profilePhoto").files[0];
+
+ if(!name){
+  alert("Please enter your name.");
+  return;
+ }
+
+ let avatarPath=null;
+
+ if(file){
+  if(!file.type.startsWith("image/")){
+   alert("Please choose an image.");
+   return;
+  }
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  avatarPath=currentUser.id+"/"+Date.now()+"_"+safeName;
+
+  const {error:uploadError}=await db.storage
+   .from("profile-photos")
+   .upload(avatarPath,file);
+
+  if(uploadError){
+   alert("Photo upload failed: "+uploadError.message);
+   return;
+  }
+ }
+
+ const updates={full_name:name};
+ if(avatarPath) updates.avatar_path=avatarPath;
+
+ const {error}=await db.from("profiles")
+  .update(updates)
+  .eq("id",currentUser.id);
+
+ if(error){
+  alert("Profile save failed: "+error.message);
+  return;
+ }
+
+ $("savedProfileName").textContent=name;
+
+ if(avatarPath){
+  const {data,error:urlError}=await db.storage
+   .from("profile-photos")
+   .createSignedUrl(avatarPath,3600);
+
+  if(urlError){
+   alert("Profile saved, but photo display failed: "+urlError.message);
+   return;
+  }
+
+  $("savedProfilePhoto").src=data.signedUrl;
+  $("profilePreview").src=data.signedUrl;
+  $("bottomNavProfilePhoto").src=data.signedUrl;
+ }
+
+ $("profileEdit").style.display="none";
+ $("profileDisplay").style.display="block";
+
+ $("profilePhoto").value="";
+
+ alert("Profile saved successfully!");
+}
 function editStudentProfile(){
 $("profileEdit").style.display="block";
 $("profileDisplay").style.display="none";
