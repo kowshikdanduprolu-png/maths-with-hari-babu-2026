@@ -1118,17 +1118,18 @@ async function saveStudentProfile(){
 }
 function showPandaWelcome(){
   const panda = document.getElementById("pandaWelcome");
-
-  if (!panda) {
-    alert("Panda element not found!");
-    return;
-  }
+  if (!panda) return;
 
   panda.style.display = "flex";
   panda.style.position = "fixed";
+  panda.style.inset = "0";
   panda.style.zIndex = "999999";
+  panda.style.background = "rgba(0,0,0,0.5)";
 
-  alert("Panda element found!");
+  const img = panda.querySelector("img");
+  img.style.width = "90%";
+  img.style.maxWidth = "500px";
+  img.style.display = "block";
 }
 function editStudentProfile(){
 $("profileEdit").style.display="block";
