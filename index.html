@@ -748,40 +748,6 @@ onclick="loginWithGoogle()">
   <div style="text-align:center;margin:18px 0;color:#888">
   ───── OR ─────
 </div>
-
-<div id="phoneLoginSection">
-  <h3>📱 Login with Phone</h3>
-
-  <input
-    id="phoneNumber"
-    type="tel"
-    placeholder="+91 Enter mobile number"
-  >
-
-  <button
-    type="button"
-    style="width:100%;margin-top:10px"
-    onclick="sendPhoneOTP()">
-    Send OTP
-  </button>
-
-  <div id="otpSection" style="display:none;margin-top:15px">
-    <p>Enter your 6-digit OTP</p>
-
-    <input
-      id="phoneOTP"
-      type="text"
-      inputmode="numeric"
-      maxlength="6"
-      placeholder="Enter OTP"
-    >
-
-    <button
-      type="button"
-      style="width:100%;margin-top:10px"
-      onclick="verifyPhoneOTP()">
-      Verify OTP
-    </button>
   </div>
 </div><p id="authMessage" class="status"></p><p class="note">New accounts are created as students. Teacher access requires approval by Hari Babu.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
