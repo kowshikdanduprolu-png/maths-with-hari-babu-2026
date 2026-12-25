@@ -938,63 +938,6 @@ async function loginWithGoogle(){
   message("authMessage","Google login error: "+error.message);
  }
 }
-async function sendPhoneOTP() {
-  const phone = $("phoneNumber").value.trim();
-
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-    message("authMessage", "Enter a valid phone number with country code.");
-    return;
-  }
-
-  message("authMessage", "Sending OTP...");
-
-  try {
-    const { error } = await db.auth.signInWithOtp({
-      phone: phone
-    });
-
-    if (error) {
-      message("authMessage", "OTP error: " + error.message);
-      return;
-    }
-
-    $("otpSection").style.display = "block";
-    message("authMessage", "OTP request successful. Check your phone.");
-  } catch (error) {
-    message("authMessage", error.message);
-  }
-}
-
-async function verifyPhoneOTP() {
-  const phone = $("phoneNumber").value.trim();
-  const token = $("phoneOTP").value.trim();
-
-  if (!/^\d{6}$/.test(token)) {
-    message("authMessage", "Enter the 6-digit OTP.");
-    return;
-  }
-
-  message("authMessage", "Verifying OTP...");
-
-  try {
-    const { error } = await db.auth.verifyOtp({
-      phone: phone,
-      token: token,
-      type: "sms"
-    });
-
-    if (error) {
-      message("authMessage", "Incorrect OTP: " + error.message);
-      return;
-    }
-
-    message("authMessage", "Phone verified! Loading dashboard...");
-    await loadUser();
-
-  } catch (error) {
-    message("authMessage", error.message);
-  }
-}
 async function loadAnnouncements(){
  const box=$("announcementsList");
  if(!box)return;
