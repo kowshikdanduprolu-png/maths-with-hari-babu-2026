@@ -409,6 +409,53 @@ body > *:not(#maths3d-scene):not(#loginModal):not(#pandaWelcome) {
     transform: translateX(0) scale(1);
   }
 }
+/* PREMIUM COLOURFUL GLASS COURSE CARDS */
+
+.course-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px !important;
+  border: 1px solid rgba(255,255,255,0.65) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 30px rgba(20,40,80,0.12);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Individual card colours */
+
+.course-card:nth-child(1) {
+  background: linear-gradient(135deg, #b8e5ff, #e1f5ff) !important;
+}
+
+.course-card:nth-child(2) {
+  background: linear-gradient(135deg, #b9f5d0, #e0ffed) !important;
+}
+
+.course-card:nth-child(3) {
+  background: linear-gradient(135deg, #ffd2a6, #fff0d9) !important;
+}
+
+.course-card:nth-child(4) {
+  background: linear-gradient(135deg, #ffbfc7, #ffe3e7) !important;
+}
+
+.course-card:nth-child(5) {
+  background: linear-gradient(135deg, #d7c5ff, #eee5ff) !important;
+}
+
+.course-card:nth-child(6) {
+  background: linear-gradient(135deg, #a9eaff, #d9f8ff) !important;
+}
+
+.course-card:nth-child(7) {
+  background: linear-gradient(135deg, #ffe49a, #fff5d1) !important;
+}
+
+.course-card:active {
+  transform: scale(0.96);
+  box-shadow: 0 5px 15px rgba(20,40,80,0.18);
+}
 </style>
 </head>
 <body>
