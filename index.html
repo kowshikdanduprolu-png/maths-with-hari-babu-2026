@@ -462,6 +462,16 @@ background: transparent !important;
 transform: scale(0.96);
 box-shadow: 0 5px 15px rgba(20,40,80,0.18);
 }
+.course-panda {
+  position: absolute;
+  width: 105px;
+  height: 110px;
+  object-fit: contain;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+}
 </style>
 </head>
 <body>
@@ -942,6 +952,13 @@ function renderCourses(){
   back.append(backP);
   inner.append(front,back);
   c.append(inner);
+  if(name === "Class 6"){
+  const panda = document.createElement("img");
+  panda.src = "./class6-panda.png";
+  panda.className = "course-panda";
+  panda.alt = "Panda eating bamboo";
+  c.append(panda);
+  }
 
   c.addEventListener("click",()=>{
    c.classList.add("is-flipping");
