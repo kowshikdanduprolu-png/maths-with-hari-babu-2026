@@ -997,6 +997,13 @@ function renderCourses(){
   shinchan.alt = "Shinchan and Shiro";
   c.append(shinchan);
   }
+  if(name === "Class 10"){
+  const catMouse = document.createElement("img");
+  catMouse.src = "https://raw.githubusercontent.com/kowshikdanduprolu-png/maths-with-hari-babu-2026/main/file_00000000214092119bb9cf25e9429b1b.png";
+  catMouse.className = "course-panda";
+  catMouse.alt = "Cartoon cat chasing a mouse";
+  c.append(catMouse);
+  }
 
   c.addEventListener("click",()=>{
    c.classList.add("is-flipping");
