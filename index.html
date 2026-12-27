@@ -1011,6 +1011,13 @@ function renderCourses(){
   hero.alt = "Proud village hero";
   c.append(hero);
   }
+  if(name === "Intermediate 2nd Year"){
+  const mascot = document.createElement("img");
+  mascot.src = "https://raw.githubusercontent.com/kowshikdanduprolu-png/maths-with-hari-babu-2026/main/bf953419d76bf747cba69b55e6e03957.jpg";
+  mascot.className = "course-panda";
+  mascot.alt = "Yellow electric mascot";
+  c.append(mascot);
+  }
 
   c.addEventListener("click",()=>{
    c.classList.add("is-flipping");
