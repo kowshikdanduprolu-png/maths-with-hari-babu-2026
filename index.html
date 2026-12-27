@@ -983,6 +983,13 @@ function renderCourses(){
   motu.alt = "Motu and Patlu";
   c.append(motu);
   }
+  if(name === "Class 8"){
+  const astronaut = document.createElement("img");
+  astronaut.src = "https://raw.githubusercontent.com/kowshikdanduprolu-png/maths-with-hari-babu-2026/main/file_000000007f0c9211a851b7d79102e62b.png";
+  astronaut.className = "course-panda";
+  astronaut.alt = "Little astronaut and robot puppy";
+  c.append(astronaut);
+  }
 
   c.addEventListener("click",()=>{
    c.classList.add("is-flipping");
