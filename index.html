@@ -976,6 +976,13 @@ function renderCourses(){
   panda.alt = "Panda eating bamboo";
   c.append(panda);
   }
+  if(name === "Class 7"){
+  const motu = document.createElement("img");
+  motu.src = "https://raw.githubusercontent.com/kowshikdanduprolu-png/maths-with-hari-babu-2026/main/class7-motu-patlu.png";
+  motu.className = "course-panda";
+  motu.alt = "Motu and Patlu";
+  c.append(motu);
+  }
 
   c.addEventListener("click",()=>{
    c.classList.add("is-flipping");
