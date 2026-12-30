@@ -491,38 +491,53 @@ box-shadow: 0 5px 15px rgba(20,40,80,0.18);
 }
 </style>
 </head>
-<script>
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("scroll-visible");
-    }
-  });
-}, {
-  threshold: 0.12
-});
-
-document.querySelectorAll(
-  '.course-card, .glass-card, .dashboard-card'
-).forEach(card => {
-  card.classList.add("scroll-reveal");
-  revealObserver.observe(card);
-});
-</script>
-
+</style>
 <style>
-.scroll-reveal {
+/* MATHS WITH HARI BABU SCROLL ANIMATION */
+
+.card.course,
+.hero-card,
+#aiTutor .card {
   opacity: 0;
   transform: translateY(35px);
-  transition: opacity 0.7s ease,
-              transform 0.7s ease;
+  transition: opacity 0.8s ease,
+              transform 0.8s ease;
 }
 
-.scroll-reveal.scroll-visible {
+.card.course.scroll-show,
+.hero-card.scroll-show,
+#aiTutor .card.scroll-show {
   opacity: 1;
   transform: translateY(0);
 }
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("scroll-show");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.1
+  });
+
+  function activateScrollAnimation() {
+    document.querySelectorAll(
+      ".card.course, .hero-card, #aiTutor .card"
+    ).forEach(element => {
+      observer.observe(element);
+    });
+  }
+
+  activateScrollAnimation();
+
+});
+</script>
 <body>
 <header>
 <div class="nav">
