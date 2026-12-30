@@ -491,6 +491,38 @@ box-shadow: 0 5px 15px rgba(20,40,80,0.18);
 }
 </style>
 </head>
+<script>
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("scroll-visible");
+    }
+  });
+}, {
+  threshold: 0.12
+});
+
+document.querySelectorAll(
+  '.course-card, .glass-card, .dashboard-card'
+).forEach(card => {
+  card.classList.add("scroll-reveal");
+  revealObserver.observe(card);
+});
+</script>
+
+<style>
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity 0.7s ease,
+              transform 0.7s ease;
+}
+
+.scroll-reveal.scroll-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
 <body>
 <header>
 <div class="nav">
